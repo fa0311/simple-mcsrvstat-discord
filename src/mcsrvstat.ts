@@ -5,14 +5,19 @@ const userSchema = z.object({
   uuid: z.string(),
 });
 
-const statusSchema = z.object({
-  online: z.boolean(),
-  players: z.object({
-    online: z.number(),
-    max: z.number(),
-    list: z.array(userSchema).optional(),
+const statusSchema = z.discriminatedUnion("online", [
+  z.object({
+    online: z.literal(true),
+    players: z.object({
+      online: z.number(),
+      max: z.number(),
+      list: z.array(userSchema).optional(),
+    }),
   }),
-});
+  z.object({
+    online: z.literal(false),
+  }),
+]);
 
 export type MinecraftStatus = z.infer<typeof statusSchema>;
 
